@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
-<title>Cimri</title>
+<title>Akçe</title>
 <meta name="claude:search" content="Telefon için kişisel bütçe ve harcama defteri. Gelir ve giderleri kategoriyle girersiniz; bütçede kalan tutar banknot desenli bir kartta, ay içi birikimli harcama grafiği, kategori dağılımı, gün gün hesap özeti, takvim ve abonelikler görünür. Yumuşak gri-yeşil zemin, koyu yeşil kart, alt menülü mobil uygulama.">
 <meta name="theme-color" content="#eef1ee" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1512" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Cimri">
+<meta name="apple-mobile-web-app-title" content="Akçe">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -216,7 +216,7 @@ dialog::backdrop{background:#0b100d8c}
 <body>
 <div class="app">
  <header class="top">
-  <div class="logo"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="var(--note)"/><circle cx="14" cy="14" r="7.5" fill="none" stroke="#eaf3ee" stroke-width="2"/><path d="M14 6.5a7.5 7.5 0 0 1 7.5 7.5H14z" fill="#eaf3ee"/></svg>Cimri</div>
+  <div class="logo"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="var(--note)"/><circle cx="14" cy="14" r="7.5" fill="none" stroke="#eaf3ee" stroke-width="2"/><path d="M14 6.5a7.5 7.5 0 0 1 7.5 7.5H14z" fill="#eaf3ee"/></svg>Akçe</div>
   <div class="mon" id="mon">
    <button class="ib" id="prevM" aria-label="Önceki ay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
    <b id="mLabel"></b>
@@ -754,11 +754,11 @@ function ask(t,p,ok,fn){$('#askT').textContent=t;$('#askP').textContent=p;$('#as
 $('#clearDemo').onclick=()=>ask('Örnekler silinsin mi?','Örnek kayıtlar ve abonelikler silinir, boş bir defterle başlarsınız.','Sil ve başla',()=>{S=sanitize({settings:{...S.settings,budget:0}});save();render();toast('Defter hazır. Artı düğmesiyle ilk kaydı ekleyin')});
 
 /* Yedek */
-const backup=()=>JSON.stringify({app:'cimri',v:2,exported:new Date().toISOString(),...S,demo:false,lastBackup:ymd(new Date())},null,1);
+const backup=()=>JSON.stringify({app:'akce',v:2,exported:new Date().toISOString(),...S,demo:false,lastBackup:ymd(new Date())},null,1);
 const download=(txt,name,mime)=>{const u=URL.createObjectURL(new Blob([txt],{type:mime}));const a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)};
 const bkMsg=m=>{$('#bkMsg').textContent=m;$('#bkMsg').dataset.k=1};
 const backedUp=()=>{S.lastBackup=ymd(new Date());save();render()};
-const doExp=()=>{download(backup(),`cimri-yedek-${ymd(new Date())}.json`,'application/json');bkMsg('Yedek dosyası indirildi. İndirilenler klasöründe.');backedUp()};
+const doExp=()=>{download(backup(),`akce-yedek-${ymd(new Date())}.json`,'application/json');bkMsg('Yedek dosyası indirildi. İndirilenler klasöründe.');backedUp()};
 $('#exp').onclick=doExp;
 $('#bkNow').onclick=()=>{doExp();toast('Yedek indirildi. Dosyayı kendinize mesaj veya e-postayla saklayın.')};
 $('#copyJ').onclick=async()=>{try{await navigator.clipboard.writeText(backup());bkMsg('Yedek panoya kopyalandı. Kendinize mesaj olarak saklayabilirsiniz.');backedUp()}catch(e){bkMsg('Panoya kopyalanamadı; Yedek indir düğmesini kullanın.')}};
@@ -767,10 +767,10 @@ const cell=v=>{v=String(v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return/[";\n\r]/.te
 $('#csv').onclick=()=>{if(!S.tx.length){toast('Aktarılacak kayıt yok');return}
  const rows=[['Tarih','Tür','Kategori','Açıklama','Hesap','Tutar (₺)'].join(';')];
  for(const t of[...S.tx].sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id)))rows.push([t.date.split('-').reverse().join('.'),t.type==='gelir'?'Gelir':'Gider',cell(t.cat),cell(t.note),ACC[t.acc]||'',(t.type==='gelir'?'':'-')+t.amount.toFixed(2).replace('.',',')].join(';'));
- download('﻿'+rows.join('\r\n'),`cimri-kayitlar-${ymd(new Date())}.csv`,'text/csv;charset=utf-8');toast(`${S.tx.length} kayıt Excel dosyasına aktarıldı`)};
+ download('﻿'+rows.join('\r\n'),`akce-kayitlar-${ymd(new Date())}.csv`,'text/csv;charset=utf-8');toast(`${S.tx.length} kayıt Excel dosyasına aktarıldı`)};
 $('#imp').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
  if(f.size>10*1024*1024){$('#bkMsg').textContent='Dosya çok büyük (en fazla 10 MB).';return}
- f.text().then(txt=>{let o;try{o=JSON.parse(txt)}catch(_){$('#bkMsg').textContent='Bu dosya geçerli bir Cimri yedeği değil.';return}
+ f.text().then(txt=>{let o;try{o=JSON.parse(txt)}catch(_){$('#bkMsg').textContent='Bu dosya geçerli bir Akçe yedeği değil.';return}
   const s=o&&o.transactions?sanitize(fromOld(o)):sanitize(o);
   ask('Yedek yüklensin mi?',`Dosyada ${s.tx.length} kayıt ve ${s.subs.length} abonelik var. Şu anki kayıtlarınızın yerine geçer.`,'Yükle',()=>{S=s;S.lastBackup=ymd(new Date());save();view=mkey(new Date());render();toast('Yedek yüklendi')})})};
 $('#wipe').onclick=()=>ask('Tüm kayıtlar silinsin mi?','Bu işlem geri alınamaz. Önce yedek almanızı öneririz.','Hepsini sil',()=>{S=sanitize({settings:S.settings,cats:S.cats});save();render();toast('Tüm kayıtlar silindi')});
