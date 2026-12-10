@@ -531,8 +531,9 @@ function renderOzet(){
  const due=bkDue();$('#bk').hidden=!due||view!==mkey(new Date());
  if(due)$('#bkT').textContent=(due.never?'Henüz hiç yedek almadınız.':`Son yedeğin üzerinden ${due.days} gün geçti.`)+' Telefon kaybolursa kayıtlar da gider.';
  draw();
- const e=Object.entries(T.c).sort((a,b)=>b[1]-a[1]),mx=e.length?e[0][1]:1;
- $('#cats').innerHTML=e.length?e.map(([k,v])=>{const x=dl[k];return`<div class="crow"><button class="cat" data-cat="${esc(k)}"><span>${esc(k)}<small>%${Math.round(v/T.g*100)}</small></span><b class="n" style="font-weight:600">${esc(tl(v))}</b><span class="bar"><i style="width:${(v/mx*100).toFixed(1)}%"></i></span>${x?`<span class="dl ${x.d>0?'up':'dn'}">Geçen aya göre %${x.p} ${x.d>0?'fazla':'az'}</span>`:''}</button>${locked()?'':`<button class="cadd" data-add=""${esc(k)}" aria-label="${esc(k)} için harcama ekle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg></button>`}</div>`}).join(''):'<p class="empty">Bu ay gider yok.</p>';
+ /* Kendi eklenen gider kategorileri harcama olmasa da listede (0 ₺) görünür */
+ const e=[...Object.entries(T.c).sort((a,b)=>b[1]-a[1]),...S.cats.gider.filter(c=>!T.c[c]).map(c=>[c,0])],mx=Math.max(1,...e.map(x=>x[1]));
+ $('#cats').innerHTML=e.length?e.map(([k,v])=>{const x=dl[k];return`<div class="crow"><button class="cat" data-cat="${esc(k)}"><span>${esc(k)}<small>%${T.g?Math.round(v/T.g*100):0}</small></span><b class="n" style="font-weight:600">${esc(tl(v))}</b><span class="bar"><i style="width:${(v/mx*100).toFixed(1)}%"></i></span>${x?`<span class="dl ${x.d>0?'up':'dn'}">Geçen aya göre %${x.p} ${x.d>0?'fazla':'az'}</span>`:''}</button>${locked()?'':`<button class="cadd" data-add="${esc(k)}" aria-label="${esc(k)} için harcama ekle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg></button>`}</div>`}).join(''):'<p class="empty">Bu ay gider yok.</p>';
  const rec=monthTx(view).sort(sortTx).slice(0,5);
  $('#recent').innerHTML=rec.length?rec.map(rowH).join(''):'<p class="empty">Bu ay hareket yok.</p>';
  const ks=[...Array(6)].map((_,i)=>addM(view,i-5)),TT=ks.map(totals),hm=Math.max(1,...TT.map(t=>Math.max(t.g,t.i)));
