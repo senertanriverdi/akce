@@ -84,7 +84,11 @@ svg text{font-size:12px;fill:var(--mute);paint-order:stroke;stroke:var(--bg);str
 .cat .dl.dn{color:var(--pos)}
 .cmp{margin:8px 2px 0;color:var(--mute);font-size:15px}
 .cmp strong{color:var(--ink);font-weight:600}
-.cat:last-child{border-bottom:0}
+.crow{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+.crow:last-child{border-bottom:0}
+.crow .cat{flex:1;border-bottom:0}
+.cadd{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--link);background:color-mix(in srgb,var(--mark) 12%,transparent)}
+.cadd svg{width:20px;height:20px}
 .cat .bar{grid-column:1/-1;height:6px;border-radius:3px;background:color-mix(in srgb,var(--note) 12%,transparent)}
 .cat .bar i{display:block;height:100%;border-radius:3px;background:var(--mark)}
 .cat small{color:var(--mute);font-size:14px;margin-left:6px}
@@ -525,7 +529,7 @@ function renderOzet(){
  if(due)$('#bkT').textContent=(due.never?'Henüz hiç yedek almadınız.':`Son yedeğin üzerinden ${due.days} gün geçti.`)+' Telefon kaybolursa kayıtlar da gider.';
  draw();
  const e=Object.entries(T.c).sort((a,b)=>b[1]-a[1]),mx=e.length?e[0][1]:1;
- $('#cats').innerHTML=e.length?e.map(([k,v])=>{const x=dl[k];return`<button class="cat" data-cat="${esc(k)}"><span>${esc(k)}<small>%${Math.round(v/T.g*100)}</small></span><b class="n" style="font-weight:600">${esc(tl(v))}</b><span class="bar"><i style="width:${(v/mx*100).toFixed(1)}%"></i></span>${x?`<span class="dl ${x.d>0?'up':'dn'}">Geçen aya göre %${x.p} ${x.d>0?'fazla':'az'}</span>`:''}</button>`}).join(''):'<p class="empty">Bu ay gider yok.</p>';
+ $('#cats').innerHTML=e.length?e.map(([k,v])=>{const x=dl[k];return`<div class="crow"><button class="cat" data-cat="${esc(k)}"><span>${esc(k)}<small>%${Math.round(v/T.g*100)}</small></span><b class="n" style="font-weight:600">${esc(tl(v))}</b><span class="bar"><i style="width:${(v/mx*100).toFixed(1)}%"></i></span>${x?`<span class="dl ${x.d>0?'up':'dn'}">Geçen aya göre %${x.p} ${x.d>0?'fazla':'az'}</span>`:''}</button><button class="cadd" data-add="${esc(k)}" aria-label="${esc(k)} için harcama ekle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg></button></div>`}).join(''):'<p class="empty">Bu ay gider yok.</p>';
  const rec=monthTx(view).sort(sortTx).slice(0,5);
  $('#recent').innerHTML=rec.length?rec.map(rowH).join(''):'<p class="empty">Bu ay hareket yok.</p>';
  const ks=[...Array(6)].map((_,i)=>addM(view,i-5)),TT=ks.map(totals),hm=Math.max(1,...TT.map(t=>Math.max(t.g,t.i)));
@@ -695,7 +699,8 @@ $('#q').oninput=renderHareket;
 $('#fc').onchange=e=>{fcat=e.target.value;renderHareket()};
 $('#fa').onchange=e=>{facc=e.target.value;renderHareket()};
 /* Özet'te kategoriye dokununca o kategorinin hareketleri açılır */
-$('#cats').onclick=e=>{const b=e.target.closest('button[data-cat]');if(!b)return;fcat=b.dataset.cat;facc='';$('#q').value='';setFilt('all');location.hash='#hareketler'};
+$('#cats').onclick=e=>{const p=e.target.closest('button[data-add]');if(p){if(gl('gider').includes(p.dataset.add)){type='gider';cat=p.dataset.add}openSheet();return}
+ const b=e.target.closest('button[data-cat]');if(!b)return;fcat=b.dataset.cat;facc='';$('#q').value='';setFilt('all');location.hash='#hareketler'};
 $('#cal').onclick=e=>{const b=e.target.closest('button[data-d]');if(!b)return;day=b.dataset.d;renderTakvim()};
 
 /* Ayarlar */
