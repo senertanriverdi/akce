@@ -96,10 +96,10 @@ svg text{font-size:12px;fill:var(--mute);paint-order:stroke;stroke:var(--bg);str
 .tx:last-child{border-bottom:0}
 .tx .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
 .tx .c{grid-column:1;font-size:14px;color:var(--mute)}
-.tx .a{grid-row:1/3;grid-column:2;font-weight:600}
+.tx .a{grid-row:1/3;grid-column:2;font-weight:600;color:var(--warn)}
 .tx .a.in{color:var(--pos)}
 .day{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);padding:18px 4px 6px}
-.day b{font-weight:600;color:var(--ink)}
+.day b{font-weight:600;color:var(--warn)}
 .empty{color:var(--mute);padding:22px 4px;text-align:left}
 .hist{display:grid;grid-template-columns:3.6em minmax(0,1fr) max-content;gap:4px 12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
 .hist:last-child{border-bottom:0}
@@ -512,7 +512,7 @@ function renderOzet(){
   meter=`<div class="meter"><i class="${used>1?'over':''}" style="width:${Math.min(100,used*100).toFixed(1)}%"></i>${expect!==null?`<b style="left:calc(${(expect*100).toFixed(1)}% - 1px)" title="Bugüne kadar olması gereken"></b>`:''}</div><div class="mlab"><span>Bütçenin %${Math.round(used*100)} kadarı harcandı</span><span class="n">${esc(tl(B))}</span></div>`}
  else{head=`${m} gideri`;big=tl(T.g)}
  const net=T.i-T.g;
- $('#note').innerHTML=ROS+`<div class="k">${esc(head)}</div><div class="big n${B>0&&left<0?' neg':''}">${esc(big)}</div>${meter}<div class="trio"><div><span>Gelir</span><b class="n">${esc(tl(T.i))}</b></div><div><span>Gider</span><b class="n">${esc(tl(T.g))}</b></div><div><span>Net</span><b class="n">${net<0?'−':''}${esc(tl(Math.abs(net)))}</b></div></div>`;
+ $('#note').innerHTML=ROS+`<div class="k">${esc(head)}</div><div class="big n${B>0&&left<0?' neg':''}">${esc(big)}</div>${meter}<div class="trio"><div><span>Gelir</span><b class="n">${esc(tl(T.i))}</b></div><div><span>Gider</span><b class="n" style="color:#ffc9bb">${esc(tl(T.g))}</b></div><div><span>Net</span><b class="n">${net<0?'−':''}${esc(tl(Math.abs(net)))}</b></div></div>`;
  let p='';
  if(!T.g&&!T.i)p=`${esc(mName(view))} için kayıt yok. Alttaki artı düğmesiyle ilk kaydınızı ekleyin.`;
  else if(P.state==='now'){p=`Bu hızla ay sonunda gider <strong class="n">${esc(tl(P.proj))}</strong> olur`;if(B>0)p+=`, bütçenin <strong class="n">${esc(tl(Math.abs(B-P.proj)))}</strong> ${P.proj<=B?'altında':'üstünde'}`;p+='. Kira, fatura ve abonelikler hıza katılmaz.'}
@@ -586,7 +586,7 @@ function renderHareket(){
  /* Arama yazılınca tüm aylarda arar */
  const list=(q?S.tx:monthTx(view)).filter(t=>(filt==='all'||t.type===filt)&&(!fcat||t.cat===fcat)&&(!facc||t.acc===facc)&&(!q||(t.note+' '+t.cat).toLocaleLowerCase('tr').includes(q))).sort(sortTx);
  const g=list.filter(t=>t.type==='gider').reduce((a,t)=>a+t.amount,0),i=list.filter(t=>t.type==='gelir').reduce((a,t)=>a+t.amount,0);
- $('#sumline').innerHTML=`<span>${q?'Tüm aylarda ':''}${list.length} kayıt</span>${i?`<span>Gelir <b class="n">${esc(tl(i))}</b></span>`:''}${g?`<span>Gider <b class="n">${esc(tl(g))}</b></span>`:''}`;
+ $('#sumline').innerHTML=`<span>${q?'Tüm aylarda ':''}${list.length} kayıt</span>${i?`<span>Gelir <b class="n" style="color:var(--pos)">${esc(tl(i))}</b></span>`:''}${g?`<span>Gider <b class="n" style="color:var(--warn)">${esc(tl(g))}</b></span>`:''}`;
  $('#stmt').innerHTML=list.length?stmt(list):`<p class="empty">${q||fcat||facc?'Seçiminizle eşleşen kayıt yok.':'Bu ay kayıt yok. Alttaki artı düğmesiyle ekleyin.'}</p>`}
 
 function renderTakvim(){
@@ -617,7 +617,7 @@ function renderCuzdan(){
  const r={};for(const t of monthTx(view)){const a=t.acc||'';r[a]=r[a]||{g:0,i:0};r[a][t.type==='gelir'?'i':'g']+=t.amount}
  $('#accM').textContent=mName(view);
  const rows=['nakit','kart','banka',''].filter(a=>r[a]);
- $('#accs').innerHTML=rows.length?rows.map(a=>`<div class="sub"><span>${a?ACC[a]:'Hesap seçilmemiş'}</span><small>${r[a].i?'Giren '+esc(tl(r[a].i)):'Giren yok'}</small><b class="n">${r[a].g?'−'+esc(tl(r[a].g)):'0 ₺'}</b></div>`).join(''):'<p class="empty">Bu ay kayıt yok.</p>';
+ $('#accs').innerHTML=rows.length?rows.map(a=>`<div class="sub"><span>${a?ACC[a]:'Hesap seçilmemiş'}</span><small>${r[a].i?'Giren '+esc(tl(r[a].i)):'Giren yok'}</small><b class="n"${r[a].g?' style="color:var(--warn)"':''}>${r[a].g?'−'+esc(tl(r[a].g)):'0 ₺'}</b></div>`).join(''):'<p class="empty">Bu ay kayıt yok.</p>';
  $('#goals').innerHTML=S.goals.length?S.goals.map(g=>{const p=Math.min(1,g.saved/g.target);return`<div class="goal"><div class="gh"><b>${esc(g.name)}</b><span class="n"><b>${esc(tl(g.saved))}</b> / ${esc(tl(g.target))}</span></div><div class="bar"><i style="width:${(p*100).toFixed(1)}%"></i></div><div class="gf"><span>${p>=1?'Hedefe ulaşıldı':`%${Math.floor(p*100)}, kalan ${esc(tl(g.target-g.saved))}`}</span><span><button class="del" data-g="${esc(g.id)}" data-act="del">Sil</button><button data-g="${esc(g.id)}" data-act="add">Para ekle</button></span></div></div>`}).join(''):'<p class="empty" style="padding:14px 0 0">Henüz hedef yok. Örneğin "Tatil, 20.000 ₺".</p>';
  const open=S.debts.filter(d=>!d.done),done=S.debts.filter(d=>d.done),sm=dir=>open.filter(d=>d.dir===dir).reduce((a,d)=>a+d.amount,0);
  const dt=d=>pdate(d.date).toLocaleDateString('tr-TR',{day:'numeric',month:'short'});
