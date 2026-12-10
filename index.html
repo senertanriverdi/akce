@@ -104,8 +104,8 @@ svg text{font-size:12px;fill:var(--mute);paint-order:stroke;stroke:var(--bg);str
 .hist{display:grid;grid-template-columns:3.6em minmax(0,1fr) max-content;gap:4px 12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
 .hist:last-child{border-bottom:0}
 .hist .two i{display:block;height:6px;border-radius:3px;margin:3px 0}
-.hist .two i.in{background:var(--pos);opacity:.75}
-.hist .two i.out{background:var(--mark)}
+.hist .two i.in{background:var(--pos)}
+.hist .two i.out{background:var(--warn)}
 /* Hareketler */
 .tools{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
 .search{flex:1 1 100%;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--surf);padding:0 14px;font-size:16px}
@@ -239,7 +239,7 @@ dialog::backdrop{background:#0b100d8c}
    <div>
     <div class="blk" style="margin-top:6px"><div class="hd"><h2>Kategoriler</h2></div><div class="list" id="cats"></div></div>
     <div class="blk"><div class="hd"><h2>Son hareketler</h2><a href="#hareketler">Tümü</a></div><div class="list" id="recent"></div></div>
-    <div class="blk"><div class="hd"><h2>Son altı ay</h2><span class="keys" style="margin:0"><span><i style="border-color:var(--pos)"></i>Gelir</span><span><i></i>Gider</span></span></div><div class="list" id="hist"></div></div>
+    <div class="blk"><div class="hd"><h2>Son altı ay</h2><span class="keys" style="margin:0"><span><i style="border-color:var(--pos)"></i>Gelir</span><span><i style="border-color:var(--warn)"></i>Gider</span></span></div><div class="list" id="hist"></div></div>
    </div>
   </div>
  </section>
