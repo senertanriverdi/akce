@@ -224,6 +224,8 @@ dialog::backdrop{background:#0b100d8c}
   </div>
  </header>
 
+ <div class="demo" id="lock" hidden><span id="lockT"></span><button id="lockBack">Bu aya dön</button></div>
+
  <section data-v="ozet">
   <div class="grid">
    <div>
@@ -530,7 +532,7 @@ function renderOzet(){
  if(due)$('#bkT').textContent=(due.never?'Henüz hiç yedek almadınız.':`Son yedeğin üzerinden ${due.days} gün geçti.`)+' Telefon kaybolursa kayıtlar da gider.';
  draw();
  const e=Object.entries(T.c).sort((a,b)=>b[1]-a[1]),mx=e.length?e[0][1]:1;
- $('#cats').innerHTML=e.length?e.map(([k,v])=>{const x=dl[k];return`<div class="crow"><button class="cat" data-cat="${esc(k)}"><span>${esc(k)}<small>%${Math.round(v/T.g*100)}</small></span><b class="n" style="font-weight:600">${esc(tl(v))}</b><span class="bar"><i style="width:${(v/mx*100).toFixed(1)}%"></i></span>${x?`<span class="dl ${x.d>0?'up':'dn'}">Geçen aya göre %${x.p} ${x.d>0?'fazla':'az'}</span>`:''}</button><button class="cadd" data-add="${esc(k)}" aria-label="${esc(k)} için harcama ekle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg></button></div>`}).join(''):'<p class="empty">Bu ay gider yok.</p>';
+ $('#cats').innerHTML=e.length?e.map(([k,v])=>{const x=dl[k];return`<div class="crow"><button class="cat" data-cat="${esc(k)}"><span>${esc(k)}<small>%${Math.round(v/T.g*100)}</small></span><b class="n" style="font-weight:600">${esc(tl(v))}</b><span class="bar"><i style="width:${(v/mx*100).toFixed(1)}%"></i></span>${x?`<span class="dl ${x.d>0?'up':'dn'}">Geçen aya göre %${x.p} ${x.d>0?'fazla':'az'}</span>`:''}</button>${locked()?'':`<button class="cadd" data-add=""${esc(k)}" aria-label="${esc(k)} için harcama ekle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg></button>`}</div>`}).join(''):'<p class="empty">Bu ay gider yok.</p>';
  const rec=monthTx(view).sort(sortTx).slice(0,5);
  $('#recent').innerHTML=rec.length?rec.map(rowH).join(''):'<p class="empty">Bu ay hareket yok.</p>';
  const ks=[...Array(6)].map((_,i)=>addM(view,i-5)),TT=ks.map(totals),hm=Math.max(1,...TT.map(t=>Math.max(t.g,t.i)));
@@ -625,6 +627,7 @@ function renderCuzdan(){
 
 function render(){
  $('#mLabel').textContent=mName(view);$('#mon').style.visibility=tab==='ayarlar'?'hidden':'visible';
+ $('#lock').hidden=!locked()||tab==='ayarlar';$('#lockT').textContent=`${mName(view)} yalnızca görüntülenir. Kayıt eklemek ve değiştirmek bu ayda yapılır.`;
  for(const s of $$('section[data-v]'))s.hidden=s.dataset.v!==tab;
  const nt=tab==='takvim'?'hareketler':tab;
  for(const a of $$('.tab a'))a.setAttribute('aria-current',a.dataset.t===nt?'page':'false');
@@ -656,15 +659,22 @@ function freq(t){const m=new Map(),from=ymd(new Date(Date.now()-120*864e5));
   const e=m.get(k)||{type:t,cat:x.cat,note:x.note,amount:x.amount,n:0,last:''};e.n++;if(x.date>e.last)e.last=x.date;m.set(k,e)}
  return[...m.values()].filter(e=>e.n>=2).sort((a,b)=>b.n-a.n||b.last.localeCompare(a.last)).slice(0,8)}
 function syncKm(){const on=type==='gider'&&cat===FUEL&&!editId,s=S.settings;$('#kmBox').hidden=!on;$('#kmHint').textContent=`Km başına ${tl2(Math.round(s.fuelL100/100*s.fuelPrice*100)/100)}: ${nf2.format(s.fuelL100)} L/100 km, litresi ${tl2(s.fuelPrice)}. Ayarlardan değiştirilir.`}
+/* Kilit: yalnızca içinde bulunulan ay değiştirilebilir; önceki ve sonraki aylar sadece görüntülenir */
+const curM=()=>mkey(new Date()),locked=()=>view!==curM();
+const lockMsg=()=>toast('Önceki ve sonraki aylar yalnızca görüntülenir');
 function openSheet(t){
+ if(t&&!t.date.startsWith(curM())){lockMsg();return}
+ if(!t&&locked()){view=curM();day=null;render()}
+ const cm=curM();$('#fDate').min=`${cm}-01`;$('#fDate').max=`${cm}-${pad(dim(cm))}`;
  editId=t?t.id:null;$('#txForm').reset();$('#fErr').textContent='';$('#instRow').hidden=true;
  $('#shT').textContent=t?'Kaydı düzenle':'Yeni kayıt';$('#fSave').textContent=t?'Değişiklikleri kaydet':'Kaydet';$('#fDel').hidden=!t;
  if(t){cat=t.cat;setType(t.type);$('#fAmt').value=inp(t.amount);$('#fDate').value=t.date;$('#fNote').value=t.note}
- else{const td=ymd(new Date());$('#fDate').value=td.startsWith(view)?td:`${view}-01`;setType(type)}
+ else{$('#fDate').value=ymd(new Date());setType(type)}
  setAcc(t?t.acc||'':S.settings.acc);
  const seen=new Set();$('#noteList').innerHTML=[...S.tx].sort(sortTx).map(x=>x.note).filter(n=>n&&!/^Abonelik: |\(\d+\/\d+\)$/.test(n)&&!seen.has(n)&&seen.add(n)).slice(0,40).map(n=>`<option value="${esc(n)}">`).join('');
  if(!sheet.open)sheet.showModal();if(!t)setTimeout(()=>$('#fAmt').focus(),60)}
 $('#addBtn').onclick=()=>openSheet();
+$('#lockBack').onclick=()=>go(curM());
 $('#shClose').onclick=()=>sheet.close();
 sheet.addEventListener('click',e=>{if(e.target===sheet)sheet.close()});
 $('#tGider').onclick=()=>setType('gider');$('#tGelir').onclick=()=>setType('gelir');
@@ -673,7 +683,7 @@ $('#fAcc').onclick=e=>{const b=e.target.closest('button');if(b)setAcc(b.dataset.
 /* Önceden yazılmış bir açıklama seçilince kategorisi de gelir */
 $('#fNote').oninput=e=>{if(editId)return;const v=e.target.value.trim(),m=v&&[...S.tx].sort(sortTx).find(t=>t.type===type&&t.note===v);if(m&&gl(type).includes(m.cat))selCat(m.cat)};
 $('#favs').onclick=e=>{const b=e.target.closest('button');const x=b&&FAV[+b.dataset.i];if(!x)return;
- const d=/^\d{4}-\d{2}-\d{2}$/.test($('#fDate').value)?$('#fDate').value:ymd(new Date());
+ const d=/^\d{4}-\d{2}-\d{2}$/.test($('#fDate').value)&&$('#fDate').value.startsWith(curM())?$('#fDate').value:ymd(new Date());
  const t={id:uid(),type:x.type,date:d,amount:x.amount,cat:x.cat,note:x.note};if(acc){t.acc=acc;S.settings.acc=acc}
  S.tx.push(t);save();sheet.close();view=d.slice(0,7);render();
  toast(`${x.note||x.cat} eklendi: ${tl2(x.amount)}`,()=>{const i=S.tx.indexOf(t);if(i>=0)S.tx.splice(i,1);save();render()})};
@@ -683,6 +693,7 @@ $('#txForm').onsubmit=e=>{e.preventDefault();
  const a=parseAmt($('#fAmt').value),d=$('#fDate').value,note=str($('#fNote').value,80);
  if(!(a>0)||a>1e9){$('#fErr').textContent='Tutarı yazın, örneğin 1.250,50';$('#fAmt').focus();return}
  if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){$('#fErr').textContent='Tarih seçin.';return}
+ if(!d.startsWith(curM())){$('#fErr').textContent=`Kayıt yalnızca ${mName(curM())} içine eklenebilir.`;return}
  const ac=o=>{if(acc)o.acc=acc;else delete o.acc;return o};if(acc)S.settings.acc=acc;
  if(editId){const t=S.tx.find(t=>t.id===editId);if(t)ac(Object.assign(t,{type,date:d,amount:a,cat,note}));toast('Değişiklikler kaydedildi')}
  else if(type==='gider'&&$('#fInst').checked){const n=Math.min(36,Math.max(2,Math.round(Number($('#fInstN').value)||2))),per=Math.round(a/n*100)/100,base=pdate(d);
