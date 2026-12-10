@@ -1,5 +1,5 @@
 // Cimri çevrimdışı önbellek: yalnızca uygulamanın kendi dosyaları, başka hiçbir adrese istek yapılmaz.
-const CACHE = 'cimri-v1';
+const CACHE = 'cimri-v2';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
