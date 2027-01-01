@@ -459,7 +459,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const nf0=new Intl.NumberFormat('tr-TR',{maximumFractionDigits:0}),nf2=new Intl.NumberFormat('tr-TR',{maximumFractionDigits:2}),nfc=new Intl.NumberFormat('tr-TR',{notation:'compact',maximumFractionDigits:1});
 /* Para her yerde kuruşuna kadar: küsurat varsa iki hane (125,50 ₺), yoksa tam (125 ₺) */
 const nfK=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
-const tl=n=>{const r=Math.round(n*100)/100||0;return(Number.isInteger(r)?nf0:nfK).format(r)+' ₺'},tl2=tl;
+const tl=n=>{const r=Math.round(n*100)/100||0;return(Number.isInteger(r)?nf0:nfK).format(r)+' ₺'},tl2=tl,tk=n=>nfK.format(Math.round(n*100)/100||0)+' ₺'; /* Özet kartı: hep iki hane kuruş */
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const parseAmt=s=>{s=String(s||'').replace(/[\s₺]/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');const n=Number(s);return Number.isFinite(n)?Math.round(n*100)/100:NaN};
 const num=(v,d,max=1e9)=>{const n=Number(v);return Number.isFinite(n)&&n>=0&&n<=max?n:d};
@@ -581,11 +581,11 @@ function renderOzet(){
  const P=pace(view),{T}=P,B=S.settings.budget,m=mName(view,{month:'long'});
  const left=B-T.g,used=B>0?T.g/B:0,expect=B>0&&P.state==='now'?P.last/P.N:null;
  let head,big,meter='';
- if(B>0){head=left>=0?'Bütçede kalan':'Bütçe aşıldı';big=tl(Math.abs(left));
+ if(B>0){head=left>=0?'Bütçede kalan':'Bütçe aşıldı';big=tk(Math.abs(left));
   meter=`<div class="meter"><i class="${used>1?'over':''}" style="width:${Math.min(100,used*100).toFixed(1)}%"></i>${expect!==null?`<b style="left:calc(${(expect*100).toFixed(1)}% - 1px)" title="Bugüne kadar olması gereken"></b>`:''}</div><div class="mlab"><span>Bütçenin %${Math.round(used*100)} kadarı harcandı</span><span class="n">${esc(tl(B))}</span></div>`}
  const net=T.i-T.g;
- if(!(B>0)){head=net>=0?'Kalan (gelir − gider)':'Gider gelirden fazla';big=tl(Math.abs(net))}
- $('#note').innerHTML=PAT(curPat())+`<div class="k">${esc(head)}</div><div class="big n${(B>0?left:net)<0?' neg':''}">${esc(big)}</div>${meter}<div class="trio"${B>0?'':' style="grid-template-columns:repeat(2,minmax(0,1fr))"'}><div><span>Gelir</span><b class="n">${esc(tl(T.i))}</b></div><div><span>Gider</span><b class="n" style="color:#f08a72">${esc(tl(T.g))}</b></div>${B>0?`<div><span>Net</span><b class="n">${net<0?'−':''}${esc(tl(Math.abs(net)))}</b></div>`:''}</div>`;
+ if(!(B>0)){head=net>=0?'Kalan (gelir − gider)':'Gider gelirden fazla';big=tk(Math.abs(net))}
+ $('#note').innerHTML=PAT(curPat())+`<div class="k">${esc(head)}</div><div class="big n${(B>0?left:net)<0?' neg':''}">${esc(big)}</div>${meter}<div class="trio"${B>0?'':' style="grid-template-columns:repeat(2,minmax(0,1fr))"'}><div><span>Gelir</span><b class="n">${esc(tk(T.i))}</b></div><div><span>Gider</span><b class="n" style="color:#f08a72">${esc(tk(T.g))}</b></div>${B>0?`<div><span>Net</span><b class="n">${net<0?'−':''}${esc(tk(Math.abs(net)))}</b></div>`:''}</div>`;
  let p='';
  if(!T.g&&!T.i)p=`${esc(mName(view))} için kayıt yok. Alttaki artı düğmesiyle ilk kaydınızı ekleyin.`;
  else if(P.state==='now'){p=`Bu hızla ay sonunda gider <strong class="n">${esc(tl(P.proj))}</strong> olur`;if(B>0)p+=`, bütçenin <strong class="n">${esc(tl(Math.abs(B-P.proj)))}</strong> ${P.proj<=B?'altında':'üstünde'}`;p+='. Kira, fatura ve abonelikler hıza katılmaz.'}
