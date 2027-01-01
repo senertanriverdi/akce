@@ -1,5 +1,5 @@
 // Akçe çevrimdışı önbellek: yalnızca uygulamanın kendi dosyaları, başka hiçbir adrese istek yapılmaz.
-const CACHE = 'akce-v13';
+const CACHE = 'akce-v14';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

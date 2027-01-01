@@ -209,6 +209,8 @@ dialog::backdrop{background:#0b100d8c}
 .err{font-size:15px;color:var(--warn);margin:10px 2px 0;min-height:1em}
 .chk{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:16px;min-height:44px}
 .field input.tgl{flex:none;margin-left:auto;justify-self:end;margin-right:6px;width:24px;height:24px;accent-color:var(--note)}
+.dvl{margin-top:4px;font-size:14px;color:var(--on2);position:relative}
+.dvl b{font-weight:600;color:var(--on)}
 .chk input{width:22px;height:22px;accent-color:var(--note)}
 .sact{display:grid;grid-template-columns:auto 1fr;gap:10px;margin-top:14px}
 .sact .pri{grid-column:2}
@@ -590,7 +592,7 @@ function renderOzet(){
  const net=T.i-T.g;
  const DV=B>0?0:carryIn(view),kal=Math.round((DV+net)*100)/100;
  if(!(B>0)){head=kal>=0?(DV?'Kalan (devreden dahil)':'Kalan (gelir − gider)'):(DV?'Eksi (devreden dahil)':'Gider gelirden fazla');big=tk(Math.abs(kal))}
- $('#note').innerHTML=PAT(curPat())+`<div class="k">${esc(head)}</div><div class="big n${(B>0?left:kal)<0?' neg':''}">${esc(big)}</div>${meter}<div class="trio"${B>0||DV?'':' style="grid-template-columns:repeat(2,minmax(0,1fr))"'}>${DV?`<div><span>Devreden</span><b class="n">${DV<0?'−':''}${esc(tk(Math.abs(DV)))}</b></div>`:''}<div><span>Gelir</span><b class="n">${esc(tk(T.i))}</b></div><div><span>Gider</span><b class="n" style="color:#f08a72">${esc(tk(T.g))}</b></div>${B>0?`<div><span>Net</span><b class="n">${net<0?'−':''}${esc(tk(Math.abs(net)))}</b></div>`:''}</div>`;
+ $('#note').innerHTML=PAT(curPat())+`<div class="k">${esc(head)}</div><div class="big n${(B>0?left:kal)<0?' neg':''}">${esc(big)}</div>${DV?`<div class="dvl">Geçen aydan devreden <b class="n">${DV<0?'−':''}${esc(tk(Math.abs(DV)))}</b></div>`:''}${meter}<div class="trio"${B>0?'':' style="grid-template-columns:repeat(2,minmax(0,1fr))"'}><div><span>Gelir</span><b class="n">${esc(tk(T.i))}</b></div><div><span>Gider</span><b class="n" style="color:#f08a72">${esc(tk(T.g))}</b></div>${B>0?`<div><span>Net</span><b class="n">${net<0?'−':''}${esc(tk(Math.abs(net)))}</b></div>`:''}</div>`;
  let p='';
  if(!T.g&&!T.i)p=`${esc(mName(view))} için kayıt yok. Alttaki artı düğmesiyle ilk kaydınızı ekleyin.`;
  else if(P.state==='now'){p=`Bu hızla ay sonunda gider <strong class="n">${esc(tl(P.proj))}</strong> olur`;if(B>0)p+=`, bütçenin <strong class="n">${esc(tl(Math.abs(B-P.proj)))}</strong> ${P.proj<=B?'altında':'üstünde'}`;p+='. Kira, fatura ve abonelikler hıza katılmaz.'}
