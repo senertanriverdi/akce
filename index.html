@@ -457,7 +457,9 @@ const addM=(k,o)=>mkey(new Date(+k.slice(0,4),+k.slice(5,7)-1+o,1));
 const mName=(k,o)=>pdate(k+'-01').toLocaleDateString('tr-TR',o||{month:'long',year:'numeric'});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf0=new Intl.NumberFormat('tr-TR',{maximumFractionDigits:0}),nf2=new Intl.NumberFormat('tr-TR',{maximumFractionDigits:2}),nfc=new Intl.NumberFormat('tr-TR',{notation:'compact',maximumFractionDigits:1});
-const tl=n=>nf0.format(Math.round(n))+' ₺',tl2=n=>nf2.format(n)+' ₺';
+/* Para her yerde kuruşuna kadar: küsurat varsa iki hane (125,50 ₺), yoksa tam (125 ₺) */
+const nfK=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const tl=n=>{const r=Math.round(n*100)/100||0;return(Number.isInteger(r)?nf0:nfK).format(r)+' ₺'},tl2=tl;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const parseAmt=s=>{s=String(s||'').replace(/[\s₺]/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');const n=Number(s);return Number.isFinite(n)?Math.round(n*100)/100:NaN};
 const num=(v,d,max=1e9)=>{const n=Number(v);return Number.isFinite(n)&&n>=0&&n<=max?n:d};
