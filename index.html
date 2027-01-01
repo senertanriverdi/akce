@@ -89,6 +89,15 @@ svg text{font-size:12px;fill:var(--mute);paint-order:stroke;stroke:var(--bg);str
 .cmp strong{color:var(--ink);font-weight:600}
 .crow{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
 .crow:last-child{border-bottom:0}
+.crow{flex-wrap:wrap}
+.cexp{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--mute)}
+.cexp svg{width:22px;height:22px;transition:transform .2s ease}
+.cexp[aria-expanded=true] svg{transform:rotate(180deg)}
+.dexp{flex-basis:100%;margin:0 0 12px;padding:2px 14px;border-radius:12px;background:color-mix(in srgb,var(--mark) 8%,transparent)}
+.dexp button{display:flex;justify-content:space-between;align-items:baseline;gap:12px;width:100%;padding:10px 0;text-align:left;border-bottom:1px solid var(--line)}
+.dexp button:last-child{border-bottom:0}
+.dexp small{color:var(--mute);font-size:13px;margin-left:8px}
+.dexp b{font-weight:600;color:var(--warn)}
 .crow .cat{flex:1;border-bottom:0}
 .cadd{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--link);background:color-mix(in srgb,var(--mark) 12%,transparent)}
 .cadd svg{width:20px;height:20px}
@@ -562,6 +571,10 @@ const PATS={
 const patC={},PAT=k=>patC[k]??=(PATS[k]||PATS.rozet).svg();
 const curPat=()=>{try{const p=JSON.parse(localStorage.getItem('akce_tema')||'{}').p;return PATS[p]?p:'rozet'}catch(e){return'rozet'}};
 
+/* Diğer kategorisi açılır: açıklamaya göre toplanmış liste */
+let dOpen=false;
+function dgrH(){const m=new Map();for(const t of monthTx(view))if(t.type==='gider'&&t.cat==='Diğer'){const n=t.note.trim(),g=m.get(n)||{n,c:0,s:0};g.c++;g.s+=t.amount;m.set(n,g)}
+ return`<div class="dexp">${[...m.values()].sort((a,b)=>b.s-a.s).map(g=>`<button type="button" data-dnote="${esc(g.n)}"><span>${esc(g.n||'Açıklamasız')}<small>${g.c} kez</small></span><b class="n">${esc(tl(g.s))}</b></button>`).join('')}</div>`}
 function renderOzet(){
  const P=pace(view),{T}=P,B=S.settings.budget,m=mName(view,{month:'long'});
  const left=B-T.g,used=B>0?T.g/B:0,expect=B>0&&P.state==='now'?P.last/P.N:null;
@@ -591,7 +604,7 @@ function renderOzet(){
  draw();
  /* Kendi eklenen gider kategorileri harcama olmasa da listede (0 ₺) görünür */
  const e=[...Object.entries(T.c).sort((a,b)=>b[1]-a[1]),...S.cats.gider.filter(c=>!T.c[c]).map(c=>[c,0])],mx=Math.max(1,...e.map(x=>x[1]));
- $('#cats').innerHTML=e.length?e.map(([k,v])=>{const x=dl[k];return`<div class="crow"><button class="cat" data-cat="${esc(k)}"><span>${esc(k)}<small>%${T.g?Math.round(v/T.g*100):0}</small></span><b class="n" style="font-weight:600">${esc(tl(v))}</b><span class="bar"><i style="width:${(v/mx*100).toFixed(1)}%"></i></span>${x?`<span class="dl ${x.d>0?'up':'dn'}">Geçen aya göre %${x.p} ${x.d>0?'fazla':'az'}</span>`:''}</button>${locked()?'':`<button class="cadd" data-add="${esc(k)}" aria-label="${esc(k)} için harcama ekle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg></button>`}</div>`}).join(''):'<p class="empty">Bu ay gider yok.</p>';
+ $('#cats').innerHTML=e.length?e.map(([k,v])=>{const x=dl[k];return`<div class="crow"><button class="cat" data-cat="${esc(k)}"><span>${esc(k)}<small>%${T.g?Math.round(v/T.g*100):0}</small></span><b class="n" style="font-weight:600">${esc(tl(v))}</b><span class="bar"><i style="width:${(v/mx*100).toFixed(1)}%"></i></span>${x?`<span class="dl ${x.d>0?'up':'dn'}">Geçen aya göre %${x.p} ${x.d>0?'fazla':'az'}</span>`:''}</button>${k==='Diğer'&&v>0?`<button type="button" class="cexp" data-exp aria-expanded="${dOpen}" aria-label="Diğer harcamaların ayrıntısı"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>`:''}${locked()?'':`<button class="cadd" data-add="${esc(k)}" aria-label="${esc(k)} için harcama ekle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg></button>`}${k==='Diğer'&&v>0&&dOpen?dgrH():''}</div>`}).join(''):'<p class="empty">Bu ay gider yok.</p>';
  const rec=monthTx(view).sort(sortTx).slice(0,5);
  $('#recent').innerHTML=rec.length?rec.map(rowH).join(''):'<p class="empty">Bu ay hareket yok.</p>';
  const ks=[...Array(6)].map((_,i)=>addM(view,i-5)),TT=ks.map(totals),hm=Math.max(1,...TT.map(t=>Math.max(t.g,t.i)));
@@ -775,7 +788,9 @@ $('#q').oninput=renderHareket;
 $('#fc').onchange=e=>{fcat=e.target.value;renderHareket()};
 $('#fa').onchange=e=>{facc=e.target.value;renderHareket()};
 /* Özet'te kategoriye dokununca o kategorinin hareketleri açılır */
-$('#cats').onclick=e=>{const p=e.target.closest('button[data-add]');if(p){if(gl('gider').includes(p.dataset.add)){type='gider';cat=p.dataset.add}openSheet();return}
+$('#cats').onclick=e=>{if(e.target.closest('button[data-exp]')){dOpen=!dOpen;renderOzet();return}
+ const dn=e.target.closest('button[data-dnote]');if(dn){fcat='Diğer';facc='';$('#q').value=dn.dataset.dnote;setFilt('all');location.hash='#hareketler';return}
+ const p=e.target.closest('button[data-add]');if(p){if(gl('gider').includes(p.dataset.add)){type='gider';cat=p.dataset.add}openSheet();return}
  const b=e.target.closest('button[data-cat]');if(!b)return;fcat=b.dataset.cat;facc='';$('#q').value='';setFilt('all');location.hash='#hareketler'};
 $('#cal').onclick=e=>{const b=e.target.closest('button[data-d]');if(!b)return;day=b.dataset.d;renderTakvim()};
 
