@@ -208,6 +208,7 @@ dialog::backdrop{background:#0b100d8c}
 .hint{font-size:14px;color:var(--mute);margin:6px 2px 0}
 .err{font-size:15px;color:var(--warn);margin:10px 2px 0;min-height:1em}
 .chk{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:16px;min-height:44px}
+.field input.tgl{flex:none;margin-left:auto;justify-self:end;margin-right:6px;width:24px;height:24px;accent-color:var(--note)}
 .chk input{width:22px;height:22px;accent-color:var(--note)}
 .sact{display:grid;grid-template-columns:auto 1fr;gap:10px;margin-top:14px}
 .sact .pri{grid-column:2}
@@ -359,6 +360,7 @@ html[data-theme=kahve]{--bg:light-dark(#f1efec,#121110);--surf:light-dark(#fffff
     <div class="blk"><h2>Bütçe ve araç</h2>
      <div class="list">
       <label class="field"><span>Aylık bütçe<small>0 yazarsanız bütçe takibi kapanır</small></span><input class="inp n" id="stB" inputmode="decimal" maxlength="12"></label>
+      <label class="field"><span>Kalanı sonraki aya devret<small>Ay sonunda kalan para, eksi de olsa, sonraki ayın kalanına eklenir</small></span><input type="checkbox" class="tgl" id="stC"></label>
       <label class="field"><span>Araç tüketimi<small>Litre / 100 km</small></span><input class="inp n" id="stL" inputmode="decimal" maxlength="6"></label>
       <label class="field"><span>Yakıt litre fiyatı<small>₺, km ile gider hesabında kullanılır</small></span><input class="inp n" id="stP" inputmode="decimal" maxlength="8"></label>
      </div>
@@ -472,7 +474,7 @@ function sanitize(o){
  o=o&&typeof o==='object'?o:{};const st=o.settings||{};
  const okD=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)?v:'';const arr=(v,n)=>(Array.isArray(v)?v:[]).slice(0,n).filter(x=>x&&typeof x==='object');
  const s={v:2,demo:o.demo===true,created:okD(o.created)||ymd(new Date()),lastBackup:okD(o.lastBackup),
-  settings:{budget:num(st.budget,0),fuelL100:num(st.fuelL100,7,50),fuelPrice:num(st.fuelPrice,45,1e4),acc:ACC[st.acc]?st.acc:''},cats:{gider:[],gelir:[]},subs:[],tx:[],billed:{},goals:[],debts:[]};
+  settings:{budget:num(st.budget,0),fuelL100:num(st.fuelL100,7,50),fuelPrice:num(st.fuelPrice,45,1e4),acc:ACC[st.acc]?st.acc:'',carry:st.carry!==false},cats:{gider:[],gelir:[]},subs:[],tx:[],billed:{},goals:[],debts:[]};
  const oc=o.cats&&typeof o.cats==='object'?o.cats:{};
  for(const t of['gider','gelir'])for(const v of(Array.isArray(oc[t])?oc[t]:[]).slice(0,20)){const n=str(v,24);if(n&&!glOf(s.cats,t).includes(n)&&!glOf(s.cats,t==='gelir'?'gider':'gelir').includes(n))s.cats[t].push(n)}
  const fix=(t,c)=>{const l=glOf(s.cats,t);return l.includes(c)?c:l[l.length-1]};
@@ -577,6 +579,8 @@ const curPat=()=>{try{const p=JSON.parse(localStorage.getItem('akce_tema')||'{}'
 let dOpen=false;
 function dgrH(){const m=new Map();for(const t of monthTx(view))if(t.type==='gider'&&t.cat==='Diğer'){const n=t.note.trim(),g=m.get(n)||{n,c:0,s:0};g.c++;g.s+=t.amount;m.set(n,g)}
  return`<div class="dexp">${[...m.values()].sort((a,b)=>b.s-a.s).map(g=>`<button type="button" data-dnote="${esc(g.n)}"><span>${esc(g.n||'Açıklamasız')}<small>${g.c} kez</small></span><b class="n">${esc(tl(g.s))}</b></button>`).join('')}</div>`}
+/* Devreden: seçili aydan önceki bütün ayların gelir − gideri (eksi de devreder). Kayıt eklenmez, hesaplanır. */
+function carryIn(k){if(!S.settings.carry)return 0;let s=0;for(const t of S.tx)if(t.date.slice(0,7)<k)s+=t.type==='gelir'?t.amount:-t.amount;return Math.round(s*100)/100}
 function renderOzet(){
  const P=pace(view),{T}=P,B=S.settings.budget,m=mName(view,{month:'long'});
  const left=B-T.g,used=B>0?T.g/B:0,expect=B>0&&P.state==='now'?P.last/P.N:null;
@@ -584,8 +588,9 @@ function renderOzet(){
  if(B>0){head=left>=0?'Bütçede kalan':'Bütçe aşıldı';big=tk(Math.abs(left));
   meter=`<div class="meter"><i class="${used>1?'over':''}" style="width:${Math.min(100,used*100).toFixed(1)}%"></i>${expect!==null?`<b style="left:calc(${(expect*100).toFixed(1)}% - 1px)" title="Bugüne kadar olması gereken"></b>`:''}</div><div class="mlab"><span>Bütçenin %${Math.round(used*100)} kadarı harcandı</span><span class="n">${esc(tl(B))}</span></div>`}
  const net=T.i-T.g;
- if(!(B>0)){head=net>=0?'Kalan (gelir − gider)':'Gider gelirden fazla';big=tk(Math.abs(net))}
- $('#note').innerHTML=PAT(curPat())+`<div class="k">${esc(head)}</div><div class="big n${(B>0?left:net)<0?' neg':''}">${esc(big)}</div>${meter}<div class="trio"${B>0?'':' style="grid-template-columns:repeat(2,minmax(0,1fr))"'}><div><span>Gelir</span><b class="n">${esc(tk(T.i))}</b></div><div><span>Gider</span><b class="n" style="color:#f08a72">${esc(tk(T.g))}</b></div>${B>0?`<div><span>Net</span><b class="n">${net<0?'−':''}${esc(tk(Math.abs(net)))}</b></div>`:''}</div>`;
+ const DV=B>0?0:carryIn(view),kal=Math.round((DV+net)*100)/100;
+ if(!(B>0)){head=kal>=0?(DV?'Kalan (devreden dahil)':'Kalan (gelir − gider)'):(DV?'Eksi (devreden dahil)':'Gider gelirden fazla');big=tk(Math.abs(kal))}
+ $('#note').innerHTML=PAT(curPat())+`<div class="k">${esc(head)}</div><div class="big n${(B>0?left:kal)<0?' neg':''}">${esc(big)}</div>${meter}<div class="trio"${B>0||DV?'':' style="grid-template-columns:repeat(2,minmax(0,1fr))"'}>${DV?`<div><span>Devreden</span><b class="n">${DV<0?'−':''}${esc(tk(Math.abs(DV)))}</b></div>`:''}<div><span>Gelir</span><b class="n">${esc(tk(T.i))}</b></div><div><span>Gider</span><b class="n" style="color:#f08a72">${esc(tk(T.g))}</b></div>${B>0?`<div><span>Net</span><b class="n">${net<0?'−':''}${esc(tk(Math.abs(net)))}</b></div>`:''}</div>`;
  let p='';
  if(!T.g&&!T.i)p=`${esc(mName(view))} için kayıt yok. Alttaki artı düğmesiyle ilk kaydınızı ekleyin.`;
  else if(P.state==='now'){p=`Bu hızla ay sonunda gider <strong class="n">${esc(tl(P.proj))}</strong> olur`;if(B>0)p+=`, bütçenin <strong class="n">${esc(tl(Math.abs(B-P.proj)))}</strong> ${P.proj<=B?'altında':'üstünde'}`;p+='. Kira, fatura ve abonelikler hıza katılmaz.'}
@@ -675,7 +680,7 @@ function renderTakvim(){
  $('#dayList').innerHTML=day?(list.length?stmt(list):`<div class="day"><span>${esc(pdate(day).toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long'}))}</span></div><p class="empty">Bu gün kayıt yok.</p>`):''}
 
 function renderAyarlar(){
- const s=S.settings;for(const[id,v]of[['#stB',s.budget],['#stL',s.fuelL100],['#stP',s.fuelPrice]])if(document.activeElement!==$(id))$(id).value=v?nf2.format(v):'';
+ const s=S.settings;$('#stC').checked=s.carry;for(const[id,v]of[['#stB',s.budget],['#stL',s.fuelL100],['#stP',s.fuelPrice]])if(document.activeElement!==$(id))$(id).value=v?nf2.format(v):'';
  const tot=S.subs.filter(x=>x.type==='gider').reduce((a,x)=>a+x.amount,0);
  $('#subs').innerHTML=S.subs.map(x=>`<div class="sub"><span>${esc(x.name)}</span><small>Her ayın ${x.day}. günü · ${esc(x.cat)}</small><b class="n"${x.type==='gelir'?' style="color:var(--pos)"':''}>${x.type==='gelir'?'+':''}${esc(tl2(x.amount))}</b><button class="x" data-s="${esc(x.id)}" aria-label="${esc(x.name)} kaydını kaldır">Kaldır</button></div>`).join('')+(tot?`<div class="sub"><span>Aylık düzenli gider</span><small>Yıllık ${esc(tl(tot*12))}</small><b class="n">${esc(tl2(tot))}</b></div>`:'')+(S.subs.length?'':'<p class="empty" style="padding:14px 0 0">Henüz düzenli kayıt yok.</p>');
  const sv=$('#sCat').value||'gider|Abonelik';
@@ -797,6 +802,7 @@ $('#cats').onclick=e=>{if(e.target.closest('button[data-exp]')){dOpen=!dOpen;ren
 $('#cal').onclick=e=>{const b=e.target.closest('button[data-d]');if(!b)return;day=b.dataset.d;renderTakvim()};
 
 /* Ayarlar */
+$('#stC').onchange=e=>{S.settings.carry=e.target.checked;save();toast(e.target.checked?'Kalan para sonraki aya devredecek':'Devir kapatıldı')};
 for(const[id,key,max]of[['#stB','budget',1e9],['#stL','fuelL100',50],['#stP','fuelPrice',1e4]])$(id).onchange=e=>{
  const v=e.target.value.trim()===''?0:parseAmt(e.target.value);
  if(!(v>=0&&v<=max)||(key!=='budget'&&!(v>0))){toast('Geçerli bir sayı yazın');renderAyarlar();return}
